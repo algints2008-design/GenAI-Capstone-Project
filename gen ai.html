@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit AI — Your AI Workspace</title>
+  <style>
+    :root {
+      --bg: #f7f8fc;
+      --panel: #fff;
+      --ink: #20243a;
+      --muted: #858ba1;
+      --line: #eceef5;
+      --purple: #7659e8;
+      --purple-light: #f0edff;
+      --shadow: 0 12px 40px rgba(36, 34, 74, .07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+
+    button,
+    textarea,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+      font-weight: 750;
+      font-size: 19px;
+      letter-spacing: -.5px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: white;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #9d77ff, #624be2);
+      box-shadow: 0 6px 14px #7659e844;
+    }
+
+    .new-chat,
+    .settings-button {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 11px 12px;
+      text-align: left;
+      transition: .2s;
+    }
+
+    .new-chat:hover,
+    .settings-button:hover {
+      border-color: #cfc6ff;
+      background: #fcfbff;
+    }
+
+    .section-label {
+      color: #a0a4b4;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      margin: 0 8px 9px;
+      text-transform: uppercase;
+    }
+
+    .mode-list {
+      display: grid;
+      gap: 5px;
+    }
+
+    .mode-button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border: 0;
+      background: transparent;
+      color: #666d83;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: left;
+      transition: .2s;
+    }
+
+    .mode-button:hover {
+      background: #f7f6fc;
+    }
+
+    .mode-button.active {
+      color: var(--purple);
+      background: var(--purple-light);
+      font-weight: 650;
+    }
+
+    .mode-icon {
+      width: 22px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+    }
+
+    .status {
+      margin: 14px 4px 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    main {
+      min-width: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      height: 68px;
+      background: rgba(255, 255, 255, .84);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      backdrop-filter: blur(14px);
+    }
+
+    .header-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .header-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: #eef9f2;
+      color: #38875a;
+      border: 1px solid #d9f0e2;
+      border-radius: 20px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .icon-button {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 10px;
+      color: #686e82;
+    }
+
+    .conversation {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 22px 24px;
+    }
+
+    .content {
+      width: min(780px, 100%);
+      margin: 0 auto;
+    }
+
+    .welcome {
+      text-align: center;
+      padding: 70px 10px 20px;
+    }
+
+    .welcome-orb {
+      margin: 0 auto 21px;
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #eee9ff, #f8f4ff);
+      color: var(--purple);
+      font-size: 28px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(27px, 4vw, 36px);
+      letter-spacing: -1.4px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 11px 0 28px;
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      text-align: left;
+      margin: 0 auto;
+      max-width: 620px;
+    }
+
+    .prompt-card {
+      border: 1px solid var(--line);
+      background: white;
+      color: #555c72;
+      border-radius: 13px;
+      padding: 14px;
+      line-height: 1.45;
+      font-size: 12px;
+      transition: .2s;
+    }
+
+    .prompt-card:hover {
+      border-color: #cfc6ff;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+
+    .prompt-card strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .messages {
+      display: grid;
+      gap: 22px;
+      padding: 4px 0 24px;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .message.user {
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      background: var(--purple-light);
+      color: var(--purple);
+    }
+
+    .message.user .avatar {
+      background: #e9edf7;
+      color: #59627a;
+    }
+
+    .bubble {
+      max-width: min(660px, calc(100% - 48px));
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 4px 14px 14px 14px;
+      color: #42485c;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+      box-shadow: 0 3px 12px rgba(36, 34, 74, .025);
+    }
+
+    .message.user .bubble {
+      background: #f0edff;
+      border-color: #e8e2ff;
+      border-radius: 14px 4px 14px 14px;
+      color: #35304f;
+    }
+
+    .bubble p {
+      margin: 0 0 10px;
+    }
+
+    .bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    .bubble pre {
+      padding: 13px;
+      overflow-x: auto;
+      border-radius: 9px;
+      background: #20243a;
+      color: #f1f1fa;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .bubble :not(pre)>code {
+      background: #f0eff6;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .typing {
+      display: flex;
+      gap: 4px;
+      padding: 5px 0;
+    }
+
+    .typing span {
+      width: 6px;
+      height: 6px;
+      background: #9a8ae7;
+      border-radius: 50%;
+      animation: pulse .8s infinite alternate;
+    }
+
+    .typing span:nth-child(2) {
+      animation-delay: .2s;
+    }
+
+    .typing span:nth-child(3) {
+      animation-delay: .4s;
+    }
+
+    @keyframes pulse {
+      to {
+        opacity: .25;
+        transform: translateY(-3px);
+      }
+    }
+
+    .composer-wrap {
+      background: linear-gradient(transparent, var(--bg) 20%);
+      padding: 12px 22px 20px;
+    }
+
+    .composer {
+      width: min(780px, 100%);
+      margin: 0 auto;
+      padding: 10px;
+      background: white;
+      border: 1px solid #e5e6ef;
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(44, 40, 84, .07);
+      transition: border .2s;
+    }
+
+    .composer:focus-within {
+      border-color: #b9aaff;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      max-height: 160px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      padding: 8px 9px;
+      color: var(--ink);
+      background: transparent;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    textarea::placeholder {
+      color: #a3a7b6;
+    }
+
+    .composer-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 2px 0;
+    }
+
+    .composer-hint {
+      color: #a0a4b2;
+      font-size: 10px;
+      padding-left: 7px;
+    }
+
+    .send-button {
+      border: 0;
+      border-radius: 10px;
+      background: var(--purple);
+      color: white;
+      height: 34px;
+      min-width: 38px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 650;
+      transition: .2s;
+    }
+
+    .send-button:hover {
+      background: #6445df;
+    }
+
+    .send-button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .disclaimer {
+      text-align: center;
+      color: #a4a7b4;
+      font-size: 10px;
+      margin: 9px auto 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(24, 25, 42, .35);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(440px, 100%);
+      background: white;
+      border-radius: 17px;
+      padding: 23px;
+      box-shadow: 0 20px 70px #20243a33;
+    }
+
+    .modal h2 {
+      font-size: 19px;
+      margin: 0 0 6px;
+    }
+
+    .modal p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 0 0 19px;
+    }
+
+    .field {
+      margin: 13px 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px;
+      outline: none;
+      font-size: 12px;
+    }
+
+    .field input:focus {
+      border-color: #aa99ff;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .modal-actions button {
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: white;
+    }
+
+    .modal-actions .save {
+      color: white;
+      border-color: var(--purple);
+      background: var(--purple);
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        display: none;
+      }
+
+      main {
+        height: 100dvh;
+      }
+
+      header {
+        padding: 0 16px;
+      }
+
+      .conversation {
+        padding: 20px 15px;
+      }
+
+      .welcome {
+        padding-top: 48px;
+      }
+
+      .prompt-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .composer-wrap {
+        padding: 10px 13px 14px;
+      }
+
+      .badge {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark">✦</div> orbit<span style="color:var(--purple)">.</span>
+      </div>
+      <button class="new-chat" id="newChat">＋ &nbsp; New conversation</button>
+
+      <div>
+        <div class="section-label">Your workspace</div>
+        <div class="mode-list" id="modeList"></div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="settings-button" id="openSettings">⚙ &nbsp; AI settings</button>
+        <div class="status" id="connectionStatus">Demo mode · Add an API key to connect an AI model.</div>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <div class="header-title" id="headerTitle">Chat Assistant</div>
+          <div class="header-subtitle">A little more clarity, one prompt at a time.</div>
+        </div>
+        <div class="header-right">
+          <span class="badge" id="modeBadge">✦ AI workspace</span>
+          <button class="icon-button" id="headerSettings" aria-label="Open settings">⚙</button>
+        </div>
+      </header>
+
+      <section class="conversation" id="conversation">
+        <div class="content">
+          <div class="welcome" id="welcome">
+            <div class="welcome-orb">✦</div>
+            <h1>What can I help you with?</h1>
+            <p>Choose a workspace or start with one of these ideas.</p>
+            <div class="prompt-grid" id="promptGrid"></div>
+          </div>
+          <div class="messages" id="messages"></div>
+        </div>
+      </section>
+
+      <div class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea id="prompt" placeholder="Ask anything…"></textarea>
+          <div class="composer-tools">
+            <span class="composer-hint">Enter to send · Shift + Enter for a new line</span>
+            <button class="send-button" id="sendButton" type="submit">Send ↑</button>
+          </div>
+        </form>
+        <div class="disclaimer">Orbit can make mistakes. Check important information.</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Connect an AI model</h2>
+      <p>Use an OpenAI-compatible chat completions endpoint. Your API key is kept in memory and cleared when you reload
+        the page.</p>
+      <div class="field">
+        <label for="endpointInput">API endpoint</label>
+        <input id="endpointInput" value="https://api.openai.com/v1/chat/completions" />
+      </div>
+      <div class="field">
+        <label for="modelInput">Model</label>
+        <input id="modelInput" value="gpt-4o-mini" />
+      </div>
+      <div class="field">
+        <label for="keyInput">API key</label>
+        <input id="keyInput" type="password" placeholder="Paste your API key" autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button id="cancelSettings" type="button">Cancel</button>
+        <button class="save" id="saveSettings" type="button">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modes = {
+      chat: {
+        label: "Chat Assistant", icon: "✦",
+        prompt: "You are a friendly, thoughtful AI assistant. Give clear, useful answers.",
+        ideas: [
+          ["💡", "Think through an idea", "Help me develop an idea for a project."],
+          ["📝", "Make this clearer", "Rewrite this to be clearer and more concise: "],
+          ["🧭", "Help me decide", "Help me compare these options and make a decision: "],
+          ["🌱", "Start something new", "I want to learn something new. Help me make a plan."]
+        ]
+      },
+      study: {
+        label: "Study Assistant", icon: "📚",
+        prompt: "You are a patient study tutor. Explain concepts clearly, use examples, and encourage active learning. Don't just give answers when guiding practice.",
+        ideas: [
+          ["🧠", "Explain a concept", "Explain photosynthesis in simple terms, then give me a quick quiz."],
+          ["🗂️", "Make flashcards", "Create 8 useful flashcards about "],
+          ["📅", "Build a study plan", "Help me make a 2-week study plan for "],
+          ["✍️", "Practice a topic", "Quiz me on "]
+        ]
+      },
+      career: {
+        label: "Career Assistant", icon: "💼",
+        prompt: "You are a practical career coach. Give specific, encouraging, honest advice. Help users present their experience truthfully and effectively.",
+        ideas: [
+          ["📄", "Improve my resume", "Help me improve this resume bullet: "],
+          ["🎯", "Prepare for an interview", "Help me prepare for an interview for a "],
+          ["🧭", "Explore career options", "I enjoy these things and have these skills: "],
+          ["✉️", "Write a cover letter", "Help me draft a cover letter for "]
+        ]
+      },
+      coding: {
+        label: "Coding Assistant", icon: "⌘",
+        prompt: "You are an expert programming assistant. Explain your reasoning, provide readable code, mention assumptions, and flag security or edge-case concerns.",
+        ideas: [
+          ["🐛", "Debug my code", "Help me debug this code. Explain the issue: "],
+          ["⚡", "Write a function", "Write a function that "],
+          ["📖", "Explain code", "Explain what this code does: "],
+          ["🏗️", "Plan an app", "Help me plan a small app that "]
+        ]
+      },
+      research: {
+        label: "Research Assistant", icon: "🔎",
+        prompt: "You are a careful research assistant. Separate established facts from interpretation, state uncertainty, and never invent sources or citations. You cannot browse unless tools are provided.",
+        ideas: [
+          ["🧩", "Break down a topic", "Give me a structured overview of "],
+          ["⚖️", "Compare viewpoints", "Compare the main arguments for and against "],
+          ["❓", "Find research questions", "Suggest useful research questions about "],
+          ["📋", "Summarize my notes", "Summarize these notes into key findings: "]
+        ]
+      },
+      writing: {
+        label: "Writing Assistant", icon: "✍️",
+        prompt: "You are a skilled writing partner. Preserve the user's intent and voice. Give polished, specific edits and explain notable changes when useful.",
+        ideas: [
+          ["✨", "Polish a draft", "Improve this draft while keeping my voice: "],
+          ["🧱", "Create an outline", "Create an outline for an article about "],
+          ["🎙️", "Change the tone", "Rewrite this in a warmer, more conversational tone: "],
+          ["📬", "Draft an email", "Write a concise, polite email to "]
+        ]
+      }
+    };
+
+    let activeMode = "chat";
+    let apiKey = "";
+    let endpoint = localStorage.getItem("orbit_endpoint") || "https://api.openai.com/v1/chat/completions";
+    let model = localStorage.getItem("orbit_model") || "gpt-4o-mini";
+    let chatHistory = [];
+
+    const modeList = document.getElementById("modeList");
+    const messagesEl = document.getElementById("messages");
+    const welcomeEl = document.getElementById("welcome");
+    const promptInput = document.getElementById("prompt");
+    const sendButton = document.getElementById("sendButton");
+    const conversation = document.getElementById("conversation");
+
+    function renderModes() {
+      modeList.innerHTML = Object.entries(modes).map(([key, mode]) =>
+        `<button class="mode-button ${key === activeMode ? "active" : ""}" data-mode="${key}">
+          <span class="mode-icon">${mode.icon}</span>${mode.label}
+        </button>`
+      ).join("");
+
+      modeList.querySelectorAll("[data-mode]").forEach(button => {
+        button.addEventListener("click", () => setMode(button.dataset.mode));
+      });
+    }
+
+    function setMode(mode) {
+      activeMode = mode;
+      document.getElementById("headerTitle").textContent = modes[mode].label;
+      document.getElementById("modeBadge").textContent = modes[mode].icon + " " + modes[mode].label;
+      renderModes();
+      renderIdeas();
+    }
+
+    function renderIdeas() {
+      const grid = document.getElementById("promptGrid");
+      grid.innerHTML = modes[activeMode].ideas.map(([icon, title, text]) =>
+        `<button class="prompt-card" data-prompt="${escapeAttr(text)}">
+          <strong>${icon} ${title}</strong>${escapeHtml(text)}
+        </button>`
+      ).join("");
+
+      grid.querySelectorAll("[data-prompt]").forEach(card => {
+        card.addEventListener("click", () => {
+          promptInput.value = card.dataset.prompt;
+          promptInput.focus();
+          resizeInput();
+        });
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replace(/`/g, "&#96;");
+    }
+
+    function formatMessage(text) {
+      // Escape first so model output is displayed as text, not executable HTML.
+      let safe = escapeHtml(text);
+      safe = safe.replace(/```([\w-]*)\n?([\s\S]*?)```/g, (_, lang, code) =>
+        `<pre><code>${code.trim()}</code></pre>`
+      );
+      safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+      safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/\*(.*?)\*/g, "<em>$1</em>");
+      return safe.split(/\n{2,}/).map(part =>
+        part.startsWith("<pre>") ? part : `<p>${part.replace(/\n/g, "<br>")}</p>`
+      ).join("");
+    }
+
+    function addMessage(role, text) {
+      const row = document.createElement("div");
+      row.className = `message ${role}`;
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = role === "user" ? "You" : "✦";
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.innerHTML = formatMessage(text);
+      row.append(avatar, bubble);
+      messagesEl.appendChild(row);
+      welcomeEl.style.display = "none";
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    function showTyping() {
+      const row = document.createElement("div");
+      row.className = "message";
+      row.id = "typingIndicator";
+      row.innerHTML = '<div class="avatar">✦</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+      messagesEl.appendChild(row);
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    function setConnectionStatus() {
+      document.getElementById("connectionStatus").textContent = apiKey
+        ? `Connected · ${model}`
+        : "Demo mode · Add an API key to connect an AI model.";
+    }
+
+    async function getDemoReply(prompt) {
+      await new Promise(resolve => setTimeout(resolve, 650));
+      const mode = modes[activeMode].label;
+      return `**${mode} — demo reply**\n\nThis is a preview response because no API key is connected. Add your key in **AI settings** to get answers from a real model.\n\nYour prompt: “${prompt}”\n\nOnce connected, I can help you explore this in more detail.`;
+    }
+
+    async function getAIReply() {
+      const messages = [
+        { role: "system", content: modes[activeMode].prompt },
+        ...chatHistory.slice(-12)
+      ];
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({ model, messages, temperature: 0.7 })
+      });
+
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(`API error (${response.status}): ${detail.slice(0, 280)}`);
+      }
+
+      const data = await response.json();
+      const answer = data.choices?.[0]?.message?.content;
+      if (!answer) throw new Error("The API returned an empty response.");
+      return answer;
+    }
+
+    async function sendMessage(text) {
+      const message = text.trim();
+      if (!message || sendButton.disabled) return;
+
+      addMessage("user", message);
+      chatHistory.push({ role: "user", content: message });
+      promptInput.value = "";
+      resizeInput();
+      sendButton.disabled = true;
+      showTyping();
+
+      try {
+        const answer = apiKey ? await getAIReply() : await getDemoReply(message);
+        document.getElementById("typingIndicator")?.remove();
+        addMessage("assistant", answer);
+        chatHistory.push({ role: "assistant", content: answer });
+      } catch (error) {
+        document.getElementById("typingIndicator")?.remove();
+        addMessage("assistant", `**Couldn’t reach the AI service.**\n\n${error.message}\n\nCheck your endpoint, model, API key, and network connection in Settings.`);
+      } finally {
+        sendButton.disabled = false;
+        promptInput.focus();
+      }
+    }
+
+    function resizeInput() {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+    }
+
+    function openSettings() {
+      document.getElementById("endpointInput").value = endpoint;
+      document.getElementById("modelInput").value = model;
+      document.getElementById("keyInput").value = "";
+      document.getElementById("settingsModal").classList.add("open");
+      document.getElementById("keyInput").placeholder = apiKey ? "Key set for this session — enter a new one to replace" : "Paste your API key";
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", event => {
+      event.preventDefault();
+      sendMessage(promptInput.value);
+    });
+
+    promptInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage(promptInput.value);
+      }
+    });
+    promptInput.addEventListener("input", resizeInput);
+
+    document.getElementById("newChat").addEventListener("click", () => {
+      chatHistory = [];
+      messagesEl.innerHTML = "";
+      welcomeEl.style.display = "";
+      promptInput.value = "";
+      promptInput.focus();
+    });
+
+    document.getElementById("openSettings").addEventListener("click", openSettings);
+    document.getElementById("headerSettings").addEventListener("click", openSettings);
+    document.getElementById("cancelSettings").addEventListener("click", () =>
+      document.getElementById("settingsModal").classList.remove("open")
+    );
+
+    document.getElementById("saveSettings").addEventListener("click", () => {
+      endpoint = document.getElementById("endpointInput").value.trim();
+      model = document.getElementById("modelInput").value.trim();
+      const newKey = document.getElementById("keyInput").value.trim();
+      if (newKey) apiKey = newKey;
+
+      localStorage.setItem("orbit_endpoint", endpoint);
+      localStorage.setItem("orbit_model", model);
+      setConnectionStatus();
+      document.getElementById("settingsModal").classList.remove("open");
+    });
+
+    document.getElementById("settingsModal").addEventListener("click", event => {
+      if (event.target.id === "settingsModal") event.currentTarget.classList.remove("open");
+    });
+
+    renderModes();
+    renderIdeas();
+    setConnectionStatus();
+  </script>
+</body>
+
+</html>
